@@ -1,0 +1,19 @@
+systems:
+  - name: order
+    description: 주문 접수·상태 변경·이력 시스템 (테스트 fixture)
+    db_datasource: ORDER_19C
+    db_version: "19c"
+    log_routes: [ORDER_API_PRD]
+    repos:
+      - {name: order-wpf,  stack: csharp-wpf,     role: ui,           local_path: ./repos/order-wpf}
+      - {name: order-web,  stack: csharp-aspnet,  role: ui,           local_path: ./repos/order-web}
+      - {name: order-svc,  stack: csharp-backend, role: backend,      local_path: ./repos/order-svc}
+      - {name: order-api,  stack: java-inhouse,   role: backend,      local_path: ./repos/order-api}
+      - {name: order-next, stack: springboot,     role: next-backend, local_path: ./repos/order-next}
+      - {name: order-vue,  stack: vue,            role: next-ui,      local_path: ./repos/order-vue}
+  - name: billing
+    description: 정산 시스템 (repo 없음, 테스트용)
+    db_datasource: BILL_11G
+    db_version: "11g"
+    log_routes: [BILLING_PRD]
+    repos: []

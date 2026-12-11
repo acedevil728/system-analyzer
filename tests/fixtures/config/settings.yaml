@@ -1,0 +1,23 @@
+# 테스트/오프라인 데모용 설정. base_dir = tests/fixtures
+llm:
+  default_profile: small
+  profiles:
+    small: {model: fake-small, context_window: 32768, max_output_tokens: 2048}
+    large: {model: fake-large, context_window: 1000000, max_output_tokens: 8192}
+agent:
+  max_model_calls: 8
+paths:
+  repos_dir: ./_work/repos
+  index_db: ./_work/index.db
+  knowledge_dir: ./_work/knowledge
+  checkpoint_db: ./_work/checkpoints.db
+  audit_dir: ./_work/audit
+systems_file: ./config/systems.yaml
+adapters: {db: mock, splunk: mock}
+db_api:
+  url: ${DB_API_URL:-http://db-api.test/query}
+  mock_fixture: ./db/results.json
+splunk:
+  mock_fixture: ./splunk/events.jsonl
+masking:
+  rules_file: ./config/MASKING_RULES.md

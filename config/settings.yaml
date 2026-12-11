@@ -1,0 +1,117 @@
+# sysexplorer 설정. ${ENV} / ${ENV:-기본값} 은 환경변수로 치환된다.
+# 상대경로는 프로젝트 루트(이 파일의 상위 폴더) 기준.
+
+llm:
+  default_profile: ${LLM_DEFAULT_PROFILE:-mid}
+  profiles:
+    # 사내 OpenAI 호환 게이트웨이에 등록된 모델 이름으로 바꿔서 사용
+    small:
+      model: ${LLM_SMALL_MODEL:-small-model}
+      base_url_env: LLM_BASE_URL
+      api_key_env: LLM_API_KEY
+      context_window: 32768
+      max_output_tokens: 4096
+    mid:
+      model: ${LLM_MID_MODEL:-mid-model}
+      base_url_env: LLM_BASE_URL
+      api_key_env: LLM_API_KEY
+      context_window: 131072
+      max_output_tokens: 8192
+    large:
+      model: ${LLM_LARGE_MODEL:-large-model}
+      base_url_env: LLM_BASE_URL
+      api_key_env: LLM_API_KEY
+      context_window: 1000000
+      max_output_tokens: 16384
+  summarizer_profile: null   # null이면 실행 중인 프로필로 대화 요약
+
+agent:
+  max_model_calls: 30            # 질문당 LLM 호출 상한 (= 최대 탐색 스텝)
+  tool_result_budget_ratio: 0.08 # 도구 결과 1건이 차지할 수 있는 컨텍스트 비율
+  tool_result_min_chars: 2000
+  tool_result_max_chars: 60000
+  summarize_trigger_ratio: 0.70
+  timezone: Asia/Seoul
+
+paths:
+  repos_dir: ./data/repos
+  index_db: ./data/index.db
+  knowledge_dir: ./data/knowledge
+  checkpoint_db: ./data/checkpoints.db
+  audit_dir: ./data/audit
+
+systems_file: ${SYSEXPLORER_SYSTEMS:-./config/systems.yaml}
+
+adapters:
+  # 운영 기본값은 실제 연동. mock 은 tests/fixtures 의 가짜 데이터를 쓰므로 데모/테스트 전용
+  db: ${SYSEXPLORER_DB_ADAPTER:-http}           # http | mock
+  splunk: ${SYSEXPLORER_SPLUNK_ADAPTER:-relay}  # relay | native | mock
+
+# DB 조회 API (규격 미정) - 규격 확정 시 아래 템플릿만 수정
+#  body 값의 {placeholder}: datasource, query_id, fragment_ids, sql_text, params, max_rows
+#  값 전체가 "{params}" 처럼 placeholder 하나면 원래 타입(dict/list/int)으로 들어간다.
+#  response: 결과 필드 -> JSON 경로($.a.b, $.a[0]). rows가 dict 목록이면 columns 없이도 동작.
+db_api:
+  url: ${DB_API_URL:-}
+  method: POST
+  headers:
+    Authorization: "Bearer ${DB_API_TOKEN:-}"
+    Content-Type: application/json
+  body:
+    datasource: "{datasource}"
+    sqlId: "{query_id}"
+    sql: "{sql_text}"
+    params: "{params}"
+    maxRows: "{max_rows}"
+  response:
+    columns: $.data.columns
+    rows: $.data.rows
+    error: $.error.message
+  max_rows: 100
+  timeout_sec: 60
+  verify_ssl: ${DB_API_VERIFY_SSL:-true}
+  mock_fixture: ./tests/fixtures/db/results.json
+
+splunk:
+  base_url: ${SPLUNK_BASE_URL:-}
+  token_env: SPLUNK_TOKEN
+  verify_ssl: ${SPLUNK_VERIFY_SSL:-true}
+  # 라우트 환경변수 규칙: SPLUNK_ROUTE_<NAME>_<INDEX|HOST|SOURCE|SOURCETYPE|DESC>
+  route_env_pattern: '^SPLUNK_ROUTE_(?P<name>[A-Z0-9_]+?)_(?P<field>INDEX|HOST|SOURCE|SOURCETYPE|DESC)$'
+  max_range_days: 7
+  default_earliest: -24h
+  default_latest: now
+  max_events: 200
+  # 사내 중계 API 템플릿 (adapters.splunk: relay)
+  #  body placeholder: spl, earliest, latest, max_events, route, index, hosts, sources, sourcetype
+  #  response: events -> 이벤트 목록 경로, event_time/event_raw/event_host/event_source -> 이벤트 내부 키
+  relay:
+    url: ${SPLUNK_RELAY_URL:-}
+    method: POST
+    headers:
+      Authorization: "Bearer ${SPLUNK_TOKEN:-}"
+      Content-Type: application/json
+    body:
+      search: "{spl}"
+      earliest_time: "{earliest}"
+      latest_time: "{latest}"
+      count: "{max_events}"
+    response:
+      events: $.results
+      event_time: _time
+      event_raw: _raw
+      event_host: host
+      event_source: source
+      error: $.messages[0].text
+  mock_fixture: ./tests/fixtures/splunk/events.jsonl
+
+storage:
+  index: sqlite
+  checkpoint: sqlite
+  knowledge: filesystem
+
+masking:
+  rules_file: ./config/MASKING_RULES.md
+
+api:
+  api_keys_env: SYSEXPLORER_API_KEYS   # "이름:키,이름:키". 비어 있으면 인증 비활성

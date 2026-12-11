@@ -1,0 +1,36 @@
+# 시스템 ↔ repo ↔ Splunk 라우트 ↔ DB 데이터소스 매핑 (사람이 관리)
+# - LLM은 list_systems 도구로 이 내용을 본다. description을 구체적으로 쓸수록 대상 선택이 정확해진다.
+# - stack: csharp-wpf | csharp-aspnet | csharp-backend | java-inhouse | java-spring | vue | springboot | other
+# - role : ui | backend | batch | next-ui | next-backend (자유 문자열)
+# - local_path 를 지정하면 clone 하지 않고 해당 경로를 그대로 인덱싱한다.
+# - log_routes 이름은 환경변수 SPLUNK_ROUTE_<이름>_INDEX/HOST/SOURCE 의 <이름>과 같아야 한다.
+
+systems:
+  - name: order
+    description: 주문 접수·상태 변경·출고 처리 시스템 (예시 - 사내 정보로 교체)
+    db_datasource: ORDER_19C
+    db_version: "19c"
+    log_routes: [ORDER_API_PRD, ORDER_BATCH_PRD]
+    repos:
+      - name: order-wpf
+        url: https://github.company.com/order/order-wpf.git
+        branch: master
+        stack: csharp-wpf
+        role: ui
+      - name: order-api
+        url: https://github.company.com/order/order-api.git
+        branch: master
+        stack: java-inhouse
+        role: backend
+
+  - name: billing
+    description: 정산·청구 시스템 (예시)
+    db_datasource: BILL_11G
+    db_version: "11g"
+    log_routes: [BILLING_PRD]
+    repos:
+      - name: billing-web
+        url: https://github.company.com/billing/billing-web.git
+        branch: master
+        stack: csharp-aspnet
+        role: ui

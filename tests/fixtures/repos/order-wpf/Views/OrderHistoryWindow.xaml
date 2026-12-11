@@ -1,0 +1,16 @@
+<Window x:Class="Company.Order.Wpf.Views.OrderHistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="주문 이력 조회" Height="450" Width="800">
+    <Grid>
+        <TextBox x:Name="txtOrderNo" Width="200" />
+        <Button Content="조회" Click="BtnSearch_Click" />
+        <DataGrid ItemsSource="{Binding Histories}" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="상태" Binding="{Binding StatusName}" />
+                <DataGridTextColumn Header="변경자" Binding="{Binding ChgUser}" />
+                <DataGridTextColumn Header="변경일시" Binding="{Binding ChgDt}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>

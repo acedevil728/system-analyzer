@@ -1,0 +1,7 @@
+{"_time": "2026-12-10T09:15:01", "index": "order_prd", "host": "ordapi01", "source": "/app/logs/order-api.log", "_raw": "2026-12-10 09:15:01.120 INFO [http-nio-8080-exec-3] c.c.o.service.OrderService - changeStatus start orderNo=O20261210001"}
+{"_time": "2026-12-10T09:15:02", "index": "order_prd", "host": "ordapi01", "source": "/app/logs/order-api.log", "_raw": "2026-12-10 09:15:02.004 WARN [http-nio-8080-exec-3] c.c.o.service.OrderService - 취소된 주문은 상태를 변경할 수 없습니다. orderNo=O20261210001"}
+{"_time": "2026-12-10T10:20:00", "index": "order_prd", "host": "ordapi02", "source": "/app/logs/order-api-2.log", "_raw": "2026-12-10 10:20:00.511 ERROR [http-nio-8080-exec-7] c.c.o.dao.OrderDao - 주문 상태 변경 실패. orderNo=O20261210002, status=30"}
+{"_time": "2026-12-10T10:20:01", "index": "order_prd", "host": "ordapi02", "source": "/app/logs/order-api-2.log", "_raw": "2026-12-10 10:20:01.002 ERROR [http-nio-8080-exec-7] c.c.fw.dao.BaseDao - ORA-00001: unique constraint (ORD.PK_ORDER_HIST) violated"}
+{"_time": "2026-12-10T10:21:00", "index": "order_prd", "host": "ordapi09", "source": "/app/logs/order-api.log", "_raw": "2026-12-10 10:21:00 ERROR 다른 호스트 로그 (라우트 범위 밖) orderNo=O20261210002"}
+{"_time": "2026-12-10T10:22:00", "index": "bill_prd", "host": "billweb01", "source": "/app/logs/billing.log", "_raw": "2026-12-10 10:22:00 ERROR 정산 실패 orderNo=O20261210002"}
+{"_time": "2026-12-01T10:00:00", "index": "order_prd", "host": "ordapi01", "source": "/app/logs/order-api.log", "_raw": "2026-12-01 10:00:00 INFO 오래된 로그 orderNo=O20261201001"}

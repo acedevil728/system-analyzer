@@ -1,0 +1,20 @@
+[
+  {"match": ["FROM TB_ORDER O", "WHERE O.ORDER_NO = :ORDERNO"], "params": {"orderNo": "O20261210001"},
+   "columns": ["ORDER_NO", "STATUS", "CUST_ID", "ORDER_DT"],
+   "rows": [["O20261210001", "90", "CUST000123", "2026-12-10 08:55:00"]]},
+  {"match": ["FROM TB_ORDER O", "WHERE O.ORDER_NO = :ORDERNO"], "params": {"orderNo": "O20261210002"},
+   "columns": ["ORDER_NO", "STATUS", "CUST_ID", "ORDER_DT"],
+   "rows": [["O20261210002", "20", "CUST000456", "2026-12-10 10:01:00"]]},
+  {"match": "FROM TB_ORDER_HIST", "params": {"orderNo": "O20261210001"}, "columns": ["ORDER_NO", "SEQ", "STATUS", "CHG_USER", "CHG_DT"], "rows": []},
+  {"match": "FROM TB_ORDER_HIST", "params": {"1": "O20261210002"},
+   "columns": ["ORDER_NO", "SEQ", "STATUS", "CHG_DT"],
+   "rows": [["O20261210002", 2, "20", "2026-12-10 10:05:00"], ["O20261210002", 1, "10", "2026-12-10 10:01:00"]]},
+  {"match": "FROM TB_ORDER_HIST", "params": {"orderNo": "O20261210002"},
+   "columns": ["ORDER_NO", "SEQ", "STATUS", "CHG_USER", "CHG_DT"],
+   "rows": [["O20261210002", 2, "20", "user01", "2026-12-10 10:05:00"], ["O20261210002", 1, "10", "user01", "2026-12-10 10:01:00"]]},
+  {"match": "FROM TB_COMM_CODE", "columns": ["CODE", "CODE_NM"],
+   "rows": [["10", "접수"], ["20", "결제완료"], ["30", "출고"], ["90", "취소"]]},
+  {"match": "FROM TB_ORDER WHERE ORDER_DT", "params": {"fromDt": "ERROR"}, "error": "ORA-01858: a non-numeric character was found where a numeric was expected"},
+  {"match": "FROM TB_ORDER O JOIN TB_CUSTOMER", "columns": ["ORDER_NO", "STATUS", "CUST_NM"],
+   "rows": [["O20261210001", "90", "홍길동 010-1234-5678"], ["O20261210002", "20", "김철수"], ["O20261210003", "10", "이영희"]]}
+]

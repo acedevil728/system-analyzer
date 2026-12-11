@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sysexplorer"
+version = "0.1.0"
+description = "소스코드·DB(소스 내 SQL)·Splunk 로그를 필요할 때 호출해 사내 시스템 질문에 답하는 탐색 Agent"
+requires-python = ">=3.11"
+dependencies = [
+  "langchain>=1.6,<2",
+  "langchain-core>=1.9,<2",
+  "langchain-openai>=1.8,<2",
+  "langgraph>=1.3,<2",
+  "langgraph-checkpoint-sqlite>=3.2,<4",
+  "pydantic>=2.7,<3",
+  "PyYAML>=6.0",
+  "httpx>=0.27",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "typer>=0.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+sysexplorer = "sysexplorer.interfaces.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
